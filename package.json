@@ -49,7 +49,7 @@
     "@supabase/ssr": "0.12.5",
     "@supabase/supabase-js": "2.112.4",
     "maplibre-gl": "6.7.0",
-    "next": "16.3.8",
+    "next": "16.4.6",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "server-only": "0.0.1",
@@ -69,13 +69,19 @@
     "@vitejs/plugin-react": "6.1.1",
     "axe-core": "4.13.0",
     "eslint": "9.39.5",
-    "eslint-config-next": "16.3.8",
+    "eslint-config-next": "16.4.6",
     "fake-indexeddb": "6.2.4",
     "jsdom": "29.1.1",
     "prettier": "3.9.6",
     "supabase": "2.116.0",
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3",
-    "vitest": "4.1.11"
+    "vitest": "4.1.12"
+  },
+  "overrides": {
+    "undici": "7.30.1",
+    "vite": "8.2.4",
+    "zod": "4.6.7",
+    "typescript-eslint": "8.74.0"
   }
 }
