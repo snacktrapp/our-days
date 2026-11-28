@@ -67,10 +67,16 @@ describe("magic-link callback", () => {
     );
 
     mocks.exchangeCodeForSession.mockResolvedValueOnce({
-      error: { status: 422, code: "signup_disabled", message: "Signups not allowed" },
+      error: {
+        status: 422,
+        code: "signup_disabled",
+        message: "Signups not allowed",
+      },
     });
     const fromExchange = await GET(
-      new Request("https://journal.example.com/auth/callback?code=google-oauth"),
+      new Request(
+        "https://journal.example.com/auth/callback?code=google-oauth",
+      ),
     );
     expect(fromExchange.headers.get("location")).toBe(
       "https://journal.example.com/sign-in?error=not_registered",
