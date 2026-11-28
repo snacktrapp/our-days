@@ -446,13 +446,22 @@ button {
   opacity: 0.62;
 }
 .private-entry-content .auth-status,
-.private-entry-content .auth-error {
+.private-entry-content .auth-error,
+.private-entry-content .auth-note {
   margin: 2px 2px 0;
   font-size: 12px;
   line-height: 1.45;
 }
 .private-entry-content .auth-status {
   color: var(--muted);
+}
+.private-entry-content .auth-note {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: color-mix(in srgb, var(--ink) 88%, var(--muted));
 }
 .private-entry-content .auth-error {
   color: #773b36;
@@ -7298,6 +7307,12 @@ html.overlay-open .bottom-nav {
   color: var(--muted);
 }
 
+.private-entry-content .auth-note {
+  border-color: var(--hairline);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: color-mix(in srgb, var(--ink) 90%, var(--muted));
+}
+
 .private-entry-content .auth-error {
   color: #e09292;
 }
@@ -8048,6 +8063,11 @@ html[data-theme].overlay-open .app-shell::before,
 
 :root[data-theme="light"] .private-entry-content .auth-error {
   color: #8b3e36;
+}
+
+:root[data-theme="light"] .private-entry-content .auth-note {
+  background: color-mix(in srgb, var(--ink) 5%, #fffaf0);
+  color: color-mix(in srgb, var(--ink) 78%, var(--muted));
 }
 
 :root[data-theme="light"] .bottom-nav,

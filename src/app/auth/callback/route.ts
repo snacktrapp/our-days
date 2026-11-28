@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import { acceptPendingInvitationForSession } from "@/lib/auth/accept-pending-invitation.server";
+import {
+  isSignupsNotAllowedAuthError,
+  signupsNotAllowedFromSearchParams,
+} from "@/lib/auth/signup-not-allowed";
 import { createOurDaysServerClient } from "@/lib/supabase/server";
 
 function appRedirect(request: Request, path: string) {
@@ -8,6 +12,10 @@ function appRedirect(request: Request, path: string) {
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
+  if (signupsNotAllowedFromSearchParams(url.searchParams)) {
+    return appRedirect(request, "/sign-in?error=not_registered");
+  }
+
   const code = url.searchParams.get("code");
   const tokenHash = url.searchParams.get("token_hash");
   const otpType = url.searchParams.get("type");
@@ -27,6 +35,9 @@ export async function GET(request: Request) {
         });
 
     if (exchangeError) {
+      if (isSignupsNotAllowedAuthError(exchangeError)) {
+        return appRedirect(request, "/sign-in?error=not_registered");
+      }
       return appRedirect(request, "/sign-in?link=invalid");
     }
 
