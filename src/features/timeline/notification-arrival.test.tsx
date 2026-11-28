@@ -34,6 +34,12 @@ class ResizeObserverStub {
   }
 }
 
+async function flushAnimationFrames() {
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  });
+}
+
 function box(top: number): DOMRect {
   return {
     x: 0,
@@ -61,7 +67,7 @@ describe("notification arrival landing", () => {
     navigation.replace.mockReset();
   });
 
-  it("scrolls once, anchors a later shift, then releases after the reader scrolls", () => {
+  it("scrolls once, anchors a later shift, then releases after the reader scrolls", async () => {
     vi.stubGlobal("ResizeObserver", ResizeObserverStub);
     Object.defineProperty(window, "scrollY", {
       configurable: true,
@@ -119,6 +125,7 @@ describe("notification arrival landing", () => {
 
     threadDoc = 860;
     ResizeObserverStub.instances.at(-1)?.fire();
+    await flushAnimationFrames();
     expect(tops).toEqual([569, 860 - (59 + 56 + 16)]);
     expect(window.scrollY).toBe(860 - (59 + 56 + 16));
 
@@ -150,7 +157,7 @@ describe("notification arrival landing", () => {
     expect(note.isConnected).toBe(true);
   });
 
-  it("keeps the anchor when the landing scroll event arrives late", () => {
+  it("keeps the anchor when the landing scroll event arrives late", async () => {
     vi.stubGlobal("ResizeObserver", ResizeObserverStub);
     Object.defineProperty(window, "innerHeight", {
       configurable: true,
@@ -197,12 +204,14 @@ describe("notification arrival landing", () => {
     window.dispatchEvent(new Event("scroll"));
     threadDoc = 900 + 480;
     ResizeObserverStub.instances.at(-1)?.fire();
+    await flushAnimationFrames();
     expect(tops.at(-1)).toBe(900 + 480 - 16);
 
     reportedY = 0;
     window.dispatchEvent(new Event("scroll"));
     threadDoc = 900 + 480 + 360;
     ResizeObserverStub.instances.at(-1)?.fire();
+    await flushAnimationFrames();
     expect(tops.at(-1)).toBe(900 + 480 - 16);
   });
 
