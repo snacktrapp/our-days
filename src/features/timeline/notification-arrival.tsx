@@ -277,9 +277,7 @@ export function NotificationArrival() {
       if (!holding || !(caughtUp || reachedAnchorGoal)) return false;
       const goal = scrollGoal(lastSet);
       return (
-        window.scrollY < 16 &&
-        goal > 64 &&
-        Math.abs(window.scrollY - goal) > 48
+        window.scrollY < 16 && goal > 64 && Math.abs(window.scrollY - goal) > 48
       );
     };
 
