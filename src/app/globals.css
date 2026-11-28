@@ -564,13 +564,12 @@ button {
     var(--paper);
   box-shadow: 0 24px 80px rgba(58, 45, 33, 0.18);
 }
-.topbar {
+/* Fixed position and scroll translate live on the host. On iOS, backdrop-filter
+   on the same layer as translate paints a full-width frosted band behind the
+   status bar; the pill keeps blur on the inner bar only. */
+.topbar-host {
   height: 56px;
   min-height: 56px;
-  padding: 3px 8px;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
   position: fixed;
   z-index: 160;
   top: calc(
@@ -585,18 +584,29 @@ button {
   );
   margin-inline: auto;
   overflow: visible;
+}
+.topbar-host[data-scroll-hidden] {
+  translate: 0 var(--header-scroll-offset, 0px);
+}
+.topbar-host[data-scroll-hidden="true"] {
+  pointer-events: none;
+}
+.topbar {
+  height: 56px;
+  min-height: 56px;
+  padding: 3px 8px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  position: relative;
+  width: 100%;
+  overflow: visible;
   border: 1px solid var(--hairline);
   border-radius: 18px;
   background-color: var(--nav-pill-fill);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
   backdrop-filter: blur(var(--nav-pill-blur));
   -webkit-backdrop-filter: blur(var(--nav-pill-blur));
-}
-.topbar[data-scroll-hidden] {
-  translate: 0 var(--header-scroll-offset, 0px);
-}
-.topbar[data-scroll-hidden="true"] {
-  pointer-events: none;
 }
 
 .family-mark,
@@ -6020,7 +6030,7 @@ html.overlay-open .bottom-nav {
     border: 1px solid rgba(255, 255, 255, 0.58);
     border-radius: 38px;
   }
-  .topbar {
+  .topbar-host {
     position: fixed;
   }
 }
@@ -9777,9 +9787,10 @@ iframe.composer-location-map {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .topbar {
+  .topbar-host {
     transition:
       transform 180ms ease,
+      translate 180ms ease,
       height 180ms ease,
       padding 180ms ease;
   }
@@ -9789,8 +9800,8 @@ iframe.composer-location-map {
   }
 
   /* Scale the pill, not each tab, so a child tap still presses on iOS. */
-  .topbar:active,
-  .topbar:has(:active),
+  .topbar-host:active,
+  .topbar-host:has(:active),
   .bottom-nav:active,
   .bottom-nav:has(:active) {
     transform: scale(0.985);
@@ -9893,7 +9904,7 @@ iframe.composer-location-map {
     animation: none;
   }
 
-  .topbar,
+  .topbar-host,
   .bottom-nav {
     transition: none;
     transform: none;

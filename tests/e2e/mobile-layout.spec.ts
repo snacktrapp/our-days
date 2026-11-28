@@ -640,9 +640,10 @@ test("top chrome floats as a compact rounded pill above the feed", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/family");
+  const host = page.locator(".topbar-host");
   const header = page.locator(".topbar");
-  await expect(header).toHaveCSS("position", "fixed");
-  await expect(header).toHaveCSS("transform", "none");
+  await expect(host).toHaveCSS("position", "fixed");
+  await expect(host).toHaveCSS("transform", "none");
   await expectFrostedNavPill(header);
   await expect(page.locator(".phone-stage")).toHaveCSS(
     "background-color",
@@ -653,9 +654,11 @@ test("top chrome floats as a compact rounded pill above the feed", async ({
     header.getByRole("link", { name: "Settings", exact: true }),
   ).toBeVisible();
 
-  const geometry = await header.evaluate((element) => {
-    const style = getComputedStyle(element);
-    const rect = element.getBoundingClientRect();
+  const geometry = await host.evaluate((hostElement) => {
+    const bar = hostElement.querySelector(".topbar")!;
+    const style = getComputedStyle(hostElement);
+    const barStyle = getComputedStyle(bar);
+    const rect = hostElement.getBoundingClientRect();
     const stage = document
       .querySelector(".phone-stage")!
       .getBoundingClientRect();
@@ -668,11 +671,11 @@ test("top chrome floats as a compact rounded pill above the feed", async ({
       rect.top + rect.height / 2,
     );
     return {
-      aboveIsHeader: Boolean(above?.closest(".topbar")),
-      besideIsHeader: Boolean(beside?.closest(".topbar")),
+      aboveIsHeader: Boolean(above?.closest(".topbar-host")),
+      besideIsHeader: Boolean(beside?.closest(".topbar-host")),
       height: rect.height,
       leftGap: rect.left - stage.left,
-      radius: Number.parseFloat(style.borderRadius),
+      radius: Number.parseFloat(barStyle.borderRadius),
       rightGap: stage.right - rect.right,
       stageWidth: stage.width,
       top: style.top,
@@ -692,7 +695,7 @@ test("top chrome floats as a compact rounded pill above the feed", async ({
   expect(geometry.top).not.toBe("0px");
 
   await page.evaluate(() => window.scrollTo(0, 240));
-  const afterScroll = await header.evaluate((element) => {
+  const afterScroll = await host.evaluate((element) => {
     const rect = element.getBoundingClientRect();
     return { top: rect.top, position: getComputedStyle(element).position };
   });

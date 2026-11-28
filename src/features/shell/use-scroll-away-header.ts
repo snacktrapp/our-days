@@ -6,7 +6,7 @@ import { skeletonKindFromPathname } from "./journal-routes";
 
 /** Move both journal bars pixel-for-pixel without changing document geometry. */
 export function useScrollAwayHeader() {
-  const ref = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   useEffect(() => {
     const header = ref.current;

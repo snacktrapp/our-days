@@ -8,7 +8,7 @@ function Bars() {
   const ref = useScrollAwayHeader();
   return (
     <>
-      <header ref={ref} data-testid="header" />
+      <div ref={ref} className="topbar-host" data-testid="header" />
       <nav className="bottom-nav" tabIndex={0} />
     </>
   );
