@@ -170,11 +170,14 @@ export function NotificationArrival() {
     let holding = false;
     let ignoreScroll = false;
     let caughtUp = false;
+    let reachedAnchorGoal = false;
     let anchor: HTMLElement | null = null;
     let lastSet = -1;
     let observer: ResizeObserver | null = null;
+    let timelineWatcher: MutationObserver | null = null;
     let noteWatcher: MutationObserver | null = null;
     let pendingWatch: MutationObserver | null = null;
+    let anchorDocTop: number | null = null;
     let highlighted: HTMLElement | null = null;
     let freshIntent = false;
 
@@ -203,11 +206,23 @@ export function NotificationArrival() {
     const release = () => {
       holding = false;
       anchor = null;
+      anchorDocTop = null;
+      reachedAnchorGoal = false;
       observer?.disconnect();
       observer = null;
+      timelineWatcher?.disconnect();
+      timelineWatcher = null;
       noteWatcher?.disconnect();
       noteWatcher = null;
       window.removeEventListener("scroll", onScroll);
+    };
+
+    const syncAnchorDocTop = () => {
+      if (!anchor) {
+        anchorDocTop = null;
+        return;
+      }
+      anchorDocTop = anchor.getBoundingClientRect().top + window.scrollY;
     };
 
     const scrollGoal = (top: number) => {
@@ -220,11 +235,13 @@ export function NotificationArrival() {
 
     const onScroll = () => {
       if (!holding || ignoreScroll) return;
+      const atGoal = Math.abs(window.scrollY - scrollGoal(lastSet)) <= 2;
       // WebKit reports the programmatic landing scroll after scrollTo
       // returns. That echo is not the reader. Only a move away from a
       // position we already reached releases the anchor.
-      if (Math.abs(window.scrollY - scrollGoal(lastSet)) <= 2) {
+      if (atGoal) {
         caughtUp = true;
+        reachedAnchorGoal = true;
         return;
       }
       if (!caughtUp) return;
@@ -236,7 +253,11 @@ export function NotificationArrival() {
       lastSet = top;
       caughtUp = false;
       window.scrollTo({ top, behavior });
-      if (Math.abs(window.scrollY - scrollGoal(top)) <= 2) caughtUp = true;
+      if (Math.abs(window.scrollY - scrollGoal(top)) <= 2) {
+        caughtUp = true;
+        reachedAnchorGoal = true;
+      }
+      syncAnchorDocTop();
       ignoreScroll = false;
     };
 
@@ -254,20 +275,73 @@ export function NotificationArrival() {
       });
     };
 
+    const readerTookScroll = () => {
+      if (!holding || !(caughtUp || reachedAnchorGoal)) return false;
+      const goal = scrollGoal(lastSet);
+      return (
+        window.scrollY < 16 && goal > 64 && Math.abs(window.scrollY - goal) > 48
+      );
+    };
+
+    const settleCaughtUp = () => {
+      if (Math.abs(window.scrollY - scrollGoal(lastSet)) <= 2) {
+        caughtUp = true;
+        reachedAnchorGoal = true;
+      }
+    };
+
     const correctAnchor = () => {
       if (!holding || !anchor) return;
+      if (readerTookScroll()) {
+        release();
+        return;
+      }
+      if (anchorDocTop !== null) {
+        const current = anchor.getBoundingClientRect().top + window.scrollY;
+        const delta = current - anchorDocTop;
+        if (Math.abs(delta) < 2) {
+          settleCaughtUp();
+          return;
+        }
+        scrollToY(scrollGoal(window.scrollY + delta));
+        window.requestAnimationFrame(settleCaughtUp);
+        return;
+      }
       const next = scrollTopFor(anchor);
-      if (Math.abs(next - window.scrollY) < 2) return;
+      if (Math.abs(next - window.scrollY) < 2) {
+        settleCaughtUp();
+        return;
+      }
       scrollToY(next);
+      window.requestAnimationFrame(settleCaughtUp);
     };
 
     const hold = (node: HTMLElement) => {
       release();
       holding = true;
       anchor = node;
+      syncAnchorDocTop();
       const timeline = document.querySelector(".timeline");
+      if (timeline instanceof HTMLElement) {
+        timelineWatcher = new MutationObserver((records) => {
+          if (
+            !records.some(
+              (record) =>
+                record.target === timeline && record.type === "childList",
+            )
+          ) {
+            return;
+          }
+          correctAnchor();
+          window.requestAnimationFrame(() => correctAnchor());
+        });
+        timelineWatcher.observe(timeline, { childList: true });
+      }
       if (timeline && typeof ResizeObserver !== "undefined") {
-        observer = new ResizeObserver(() => correctAnchor());
+        observer = new ResizeObserver(() => {
+          correctAnchor();
+          window.requestAnimationFrame(() => correctAnchor());
+        });
         observer.observe(timeline);
       }
       window.addEventListener("scroll", onScroll, { passive: true });
