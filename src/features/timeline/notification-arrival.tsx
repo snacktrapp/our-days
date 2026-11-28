@@ -61,11 +61,13 @@ function navigationIsReload() {
  * the bar once the header is shown again.
  */
 export function notificationTopInset() {
-  const topbar = document.querySelector(".topbar");
-  if (!(topbar instanceof HTMLElement)) return landingGapPx;
-  const top = Number.parseFloat(getComputedStyle(topbar).top);
+  const host =
+    document.querySelector(".topbar-host") ??
+    document.querySelector(".topbar");
+  if (!(host instanceof HTMLElement)) return landingGapPx;
+  const top = Number.parseFloat(getComputedStyle(host).top);
   const anchoredTop = Number.isFinite(top) ? Math.max(0, top) : 0;
-  return anchoredTop + topbar.offsetHeight + landingGapPx;
+  return anchoredTop + host.offsetHeight + landingGapPx;
 }
 
 function scrollTopFor(node: HTMLElement) {

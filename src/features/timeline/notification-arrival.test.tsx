@@ -87,14 +87,14 @@ describe("notification arrival landing", () => {
     window.history.replaceState(null, "", "/family?moment=kitchen&thread=1");
     const timeline = document.createElement("div");
     timeline.className = "timeline";
-    const topbar = document.createElement("header");
-    topbar.className = "topbar";
-    topbar.style.top = "59px";
-    Object.defineProperty(topbar, "offsetHeight", {
+    const topbarHost = document.createElement("div");
+    topbarHost.className = "topbar-host";
+    topbarHost.style.top = "59px";
+    Object.defineProperty(topbarHost, "offsetHeight", {
       configurable: true,
       value: 56,
     });
-    topbar.getBoundingClientRect = () => ({
+    topbarHost.getBoundingClientRect = () => ({
       ...box(0),
       height: 20,
       bottom: 8,
@@ -108,7 +108,7 @@ describe("notification arrival landing", () => {
     thread.getBoundingClientRect = () => box(threadDoc - window.scrollY);
     article.append(thread);
     timeline.append(article);
-    document.body.append(topbar, timeline);
+    document.body.append(topbarHost, timeline);
 
     render(<NotificationArrival />);
 

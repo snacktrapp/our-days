@@ -206,11 +206,13 @@ describe("JournalChrome", () => {
       </JournalChrome>,
     );
     const stage = container.querySelector(".phone-stage");
+    const host = container.querySelector(".topbar-host");
     const header = container.querySelector(".topbar");
     expect(header).not.toBeNull();
+    expect(host).not.toBeNull();
     expect(stage).not.toBeNull();
-    expect(stage?.contains(header)).toBe(false);
-    expect(container.querySelector(".app-shell")?.contains(header)).toBe(false);
+    expect(stage?.contains(host)).toBe(false);
+    expect(container.querySelector(".app-shell")?.contains(host)).toBe(false);
   });
 
   it("keeps the floating bottom pill outside the scrolling journal stage", () => {
@@ -220,12 +222,12 @@ describe("JournalChrome", () => {
       </JournalChrome>,
     );
     const stage = container.querySelector(".phone-stage");
-    const header = container.querySelector(".topbar");
+    const host = container.querySelector(".topbar-host");
     const nav = container.querySelector(".bottom-nav");
     expect(nav).not.toBeNull();
     expect(stage?.contains(nav)).toBe(false);
     expect(container.querySelector(".app-shell")?.contains(nav)).toBe(false);
-    expect(header?.parentElement).toBe(nav?.parentElement);
+    expect(host?.parentElement).toBe(nav?.parentElement);
   });
 
   it("opens the family switcher from the middle title", () => {

@@ -4,8 +4,9 @@ test("header tracks partial scrolls without continuing after scrolling stops", a
   page,
 }) => {
   await page.goto("/family");
+  const host = page.locator(".topbar-host");
   const header = page.locator(".topbar");
-  await expect(header).toHaveAttribute("data-scroll-hidden", "false");
+  await expect(host).toHaveAttribute("data-scroll-hidden", "false");
   const top = (await header.boundingBox())!.y;
   await page.evaluate(() => scrollTo(0, 20));
   await expect
@@ -28,15 +29,16 @@ test("header hides down, returns up, and never moves the bottom navigation", asy
   page,
 }) => {
   await page.goto("/family");
+  const host = page.locator(".topbar-host");
   const header = page.locator(".topbar");
-  await expect(header).toHaveAttribute("data-scroll-hidden", "false");
+  await expect(host).toHaveAttribute("data-scroll-hidden", "false");
   const bottom = await page.locator(".bottom-nav").boundingBox();
   const post = page.locator("[data-moment-kind]").first();
   const documentTop = await post.evaluate(
     (element) => element.getBoundingClientRect().top + scrollY,
   );
   await page.evaluate(() => scrollTo(0, 500));
-  await expect(header).toHaveAttribute("data-scroll-hidden", "true");
+  await expect(host).toHaveAttribute("data-scroll-hidden", "true");
   await expect
     .poll(
       async () =>
@@ -66,15 +68,15 @@ test("header hides down, returns up, and never moves the bottom navigation", asy
     .poll(async () => (await header.boundingBox())!.y)
     .toBeCloseTo(hiddenY + 30, 1);
   await page.evaluate(() => scrollTo(0, 350));
-  await expect(header).toHaveAttribute("data-scroll-hidden", "false");
-  await expect(header).toHaveCSS("translate", "0px");
+  await expect(host).toHaveAttribute("data-scroll-hidden", "false");
+  await expect(host).toHaveCSS("translate", "0px");
   await page.screenshot({ path: "/tmp/our-days-header-returned.png" });
   await page.getByRole("button", { name: "Choose a journal" }).click();
   await page.evaluate(() => scrollTo(0, 700));
-  await expect(header).toHaveAttribute("data-scroll-hidden", "false");
+  await expect(host).toHaveAttribute("data-scroll-hidden", "false");
   await page.keyboard.press("Escape");
   await page.evaluate(() => scrollTo(0, 0));
-  await expect(header).toHaveAttribute("data-scroll-hidden", "false");
+  await expect(host).toHaveAttribute("data-scroll-hidden", "false");
 });
 
 test("reduced motion and keyboard focus can reveal the header", async ({
@@ -82,38 +84,39 @@ test("reduced motion and keyboard focus can reveal the header", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/family");
+  const host = page.locator(".topbar-host");
   const header = page.locator(".topbar");
-  await expect(header).toHaveAttribute("data-scroll-hidden", "false");
+  await expect(host).toHaveAttribute("data-scroll-hidden", "false");
   await page.evaluate(() => scrollTo(0, 500));
-  await expect(header).toHaveAttribute("data-scroll-hidden", "true");
-  await expect(header).toHaveCSS("transition-duration", "0s");
+  await expect(host).toHaveAttribute("data-scroll-hidden", "true");
+  await expect(host).toHaveCSS("transition-duration", "0s");
   await header.locator("a").first().focus();
-  await expect(header).toHaveAttribute("data-scroll-hidden", "false");
+  await expect(host).toHaveAttribute("data-scroll-hidden", "false");
   // Focus must reveal, not permanently pin, the header after restoration.
   await page.evaluate(() => scrollTo(0, 750));
-  await expect(header).toHaveAttribute("data-scroll-hidden", "true");
+  await expect(host).toHaveAttribute("data-scroll-hidden", "true");
 });
 
 test("header resumes scrolling after background and page-cache restoration", async ({
   page,
 }) => {
   await page.goto("/family");
-  const header = page.locator(".topbar");
-  await expect(header).toHaveAttribute("data-scroll-hidden", "false");
+  const host = page.locator(".topbar-host");
+  await expect(host).toHaveAttribute("data-scroll-hidden", "false");
   await page.evaluate(() => scrollTo(0, 500));
-  await expect(header).toHaveAttribute("data-scroll-hidden", "true");
+  await expect(host).toHaveAttribute("data-scroll-hidden", "true");
   await page.evaluate(() =>
     document.dispatchEvent(new Event("visibilitychange")),
   );
-  await expect(header).toHaveAttribute("data-scroll-hidden", "false");
+  await expect(host).toHaveAttribute("data-scroll-hidden", "false");
   await page.evaluate(() => scrollTo(0, 650));
-  await expect(header).toHaveAttribute("data-scroll-hidden", "true");
+  await expect(host).toHaveAttribute("data-scroll-hidden", "true");
   await page.evaluate(() =>
     window.dispatchEvent(
       new PageTransitionEvent("pageshow", { persisted: true }),
     ),
   );
-  await expect(header).toHaveAttribute("data-scroll-hidden", "false");
+  await expect(host).toHaveAttribute("data-scroll-hidden", "false");
   await page.evaluate(() => scrollTo(0, 800));
-  await expect(header).toHaveAttribute("data-scroll-hidden", "true");
+  await expect(host).toHaveAttribute("data-scroll-hidden", "true");
 });

@@ -94,37 +94,41 @@ function PrimaryJournalHeader({
     );
 
   return (
-    <header ref={headerRef} className="topbar">
-      {activityEnabled && <ActivityBanner />}
-      <SettingsLink href={model.settingsHref} />
-      {title}
-      <div className="topbar-actions">
-        {activity ?? (
-          <NotificationCenter
-            items={model.notifications}
-            refreshOnOpen={activityEnabled}
-          />
-        )}
-        <ThemeToggle />
-      </div>
-    </header>
+    <div ref={headerRef} className="topbar-host">
+      <header className="topbar">
+        {activityEnabled && <ActivityBanner />}
+        <SettingsLink href={model.settingsHref} />
+        {title}
+        <div className="topbar-actions">
+          {activity ?? (
+            <NotificationCenter
+              items={model.notifications}
+              refreshOnOpen={activityEnabled}
+            />
+          )}
+          <ThemeToggle />
+        </div>
+      </header>
+    </div>
   );
 }
 
 function TrashHeader({ model }: Readonly<{ model: JournalChromeViewModel }>) {
   return (
-    <header className="topbar">
-      <span className="topbar-leading-spacer" aria-hidden="true" />
-      <StaticJournalTitle model={model} />
-      <Link
-        className="quiet-button settings-close-link"
-        aria-label="Back to Journal"
-        href="/family"
-        prefetch={false}
-      >
-        ←
-      </Link>
-    </header>
+    <div className="topbar-host">
+      <header className="topbar">
+        <span className="topbar-leading-spacer" aria-hidden="true" />
+        <StaticJournalTitle model={model} />
+        <Link
+          className="quiet-button settings-close-link"
+          aria-label="Back to Journal"
+          href="/family"
+          prefetch={false}
+        >
+          ←
+        </Link>
+      </header>
+    </div>
   );
 }
 

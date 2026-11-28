@@ -63,7 +63,7 @@ describe("bottom-nav compact CSS contract", () => {
       /\.bottom-nav \.nav-item,\s*\.bottom-nav \.nav-symbol/,
     );
     expect(css).toMatch(
-      /\.topbar,\s*\.bottom-nav\s*\{\s*transition:\s*none;\s*transform:\s*none;/,
+      /\.topbar-host,\s*\.bottom-nav\s*\{\s*transition:\s*none;\s*transform:\s*none;/,
     );
   });
 });
