@@ -116,14 +116,14 @@ describe("sign-in cleanup gate", () => {
         connected: true,
         notRegisteredAlert: createElement(
           "p",
-          { className: "auth-error", role: "alert" },
-          "That Google account is not registered for Our Days.",
+          { className: "auth-note", role: "status" },
+          "Hmm, we don't recognize that Google account.",
         ),
       }),
     );
 
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "That Google account is not registered for Our Days.",
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Hmm, we don't recognize that Google account.",
     );
     expect(
       screen.getByRole("link", { name: "Sign in with Google" }),
