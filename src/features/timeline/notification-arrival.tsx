@@ -62,8 +62,7 @@ function navigationIsReload() {
  */
 export function notificationTopInset() {
   const host =
-    document.querySelector(".topbar-host") ??
-    document.querySelector(".topbar");
+    document.querySelector(".topbar-host") ?? document.querySelector(".topbar");
   if (!(host instanceof HTMLElement)) return landingGapPx;
   const top = Number.parseFloat(getComputedStyle(host).top);
   const anchoredTop = Number.isFinite(top) ? Math.max(0, top) : 0;
