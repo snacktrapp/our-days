@@ -110,6 +110,29 @@ describe("sign-in cleanup gate", () => {
     ).toBeVisible();
   });
 
+  it("shows the not-registered message without changing the sign-in layout", () => {
+    render(
+      createElement(PrivateEntry, {
+        connected: true,
+        notRegisteredAlert: createElement(
+          "p",
+          { className: "auth-error", role: "alert" },
+          "That Google account is not registered for Our Days.",
+        ),
+      }),
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "That Google account is not registered for Our Days.",
+    );
+    expect(
+      screen.getByRole("link", { name: "Sign in with Google" }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Email me a sign-in link" }),
+    ).toBeVisible();
+  });
+
   it("keeps Google and X off the locked invitation-only gate", () => {
     render(createElement(PrivateEntry));
 

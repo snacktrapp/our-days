@@ -56,6 +56,27 @@ describe("magic-link callback", () => {
     );
   });
 
+  it("sends unregistered OAuth identities to the not-registered sign-in message", async () => {
+    const fromCallbackParams = await GET(
+      new Request(
+        "https://journal.example.com/auth/callback?error=access_denied&error_code=signup_disabled&error_description=Signups+not+allowed",
+      ),
+    );
+    expect(fromCallbackParams.headers.get("location")).toBe(
+      "https://journal.example.com/sign-in?error=not_registered",
+    );
+
+    mocks.exchangeCodeForSession.mockResolvedValueOnce({
+      error: { status: 422, code: "signup_disabled", message: "Signups not allowed" },
+    });
+    const fromExchange = await GET(
+      new Request("https://journal.example.com/auth/callback?code=google-oauth"),
+    );
+    expect(fromExchange.headers.get("location")).toBe(
+      "https://journal.example.com/sign-in?error=not_registered",
+    );
+  });
+
   it("rejects a missing or invalid one-time code", async () => {
     const missing = await GET(
       new Request("https://journal.example.com/auth/callback"),

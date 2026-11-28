@@ -78,7 +78,8 @@ describe("passwordless email sign-in actions", () => {
     ).resolves.toEqual({
       status: "sent",
       email: "family@example.com",
-      message: "If this address has access, we sent a private sign-in link.",
+      message:
+        "If this is the email you were invited with, a link is on its way. Not seeing it? Try the exact address your invite went to.",
     });
 
     expect(mocks.signInWithOtp).toHaveBeenCalledWith({
@@ -101,7 +102,8 @@ describe("passwordless email sign-in actions", () => {
     ).resolves.toEqual({
       status: "sent",
       email: "unknown@example.com",
-      message: "If this address has access, we sent a private sign-in link.",
+      message:
+        "If this is the email you were invited with, a link is on its way. Not seeing it? Try the exact address your invite went to.",
     });
   });
 

@@ -1,7 +1,7 @@
 "use client";
 import { OurDaysWordmark } from "@/components/our-days-wordmark";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { purgeOurDaysBrowserState } from "@/lib/auth/browser-private-state";
 import { PublicLegalFooter } from "@/features/legal/public-legal-footer";
 import {
@@ -11,6 +11,9 @@ import {
 } from "./sign-in-actions";
 
 const initialSignInActionState: SignInActionState = { status: "idle" };
+
+const invitedEmailLinkMessage =
+  "If this is the email you were invited with, a link is on its way. Not seeing it? Try the exact address your invite went to.";
 
 const oauthIssueCopy = {
   unavailable: "That sign-in method is unavailable right now.",
@@ -24,11 +27,13 @@ const oauthIssueCopy = {
 export function PrivateEntry({
   connected = false,
   cleanupIncomplete = false,
+  notRegisteredAlert,
   linkIssue,
   oauthIssue,
 }: {
   connected?: boolean;
   cleanupIncomplete?: boolean;
+  notRegisteredAlert?: ReactNode;
   linkIssue?: "invalid" | "unavailable";
   oauthIssue?: keyof typeof oauthIssueCopy;
 }) {
@@ -63,7 +68,6 @@ export function PrivateEntry({
   const requestIsError =
     !emailEdited &&
     ["invalid", "denied", "unavailable"].includes(requestState.status);
-  const submittedEmail = requestState.email ?? email.trim().toLowerCase();
   const busy = requestPending;
   const passwordIsError =
     ["invalid", "denied", "no-access", "unavailable"].includes(
@@ -94,6 +98,7 @@ export function PrivateEntry({
         ) : connected ? (
           <div className="private-entry-content">
             <p>Use the Google or X account that received your invitation.</p>
+            {notRegisteredAlert ?? null}
             {oauthIssue ? (
               <p className="auth-error" role="alert">
                 {oauthIssueCopy[oauthIssue]}
@@ -109,11 +114,9 @@ export function PrivateEntry({
             </div>
             {linkRequested ? (
               <div className="private-entry-backup">
-                <p>
-                  We sent a private sign-in link to{" "}
-                  <strong>{submittedEmail}</strong>.
+                <p className="auth-status" role="status">
+                  {requestState.message ?? invitedEmailLinkMessage}
                 </p>
-                <p>Open that email on this device and tap the link.</p>
                 <a href="/sign-in">Use a different email</a>
               </div>
             ) : (

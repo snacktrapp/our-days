@@ -13,6 +13,9 @@ import { isExpectedMutationOrigin } from "@/lib/auth/same-origin";
 const SIMPLE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 const OTP = /^\d{6}$/u;
 
+const invitedEmailLinkMessage =
+  "If this is the email you were invited with, a link is on its way. Not seeing it? Try the exact address your invite went to.";
+
 export type SignInActionState = Readonly<{
   status: "idle" | "invalid" | "sent" | "denied" | "no-access" | "unavailable";
   message?: string;
@@ -52,7 +55,7 @@ export async function requestSignInLink(
     return {
       status: "sent",
       email,
-      message: "If this address has access, we sent a private sign-in link.",
+      message: invitedEmailLinkMessage,
     };
   }
 
@@ -76,7 +79,7 @@ export async function requestSignInLink(
   return {
     status: "sent",
     email,
-    message: "If this address has access, we sent a private sign-in link.",
+    message: invitedEmailLinkMessage,
   };
 }
 

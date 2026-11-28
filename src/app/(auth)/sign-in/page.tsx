@@ -1,8 +1,14 @@
 import { journalPersistenceIsConnected } from "../../../../config/our-days-environment";
+import { NotRegisteredSignInAlert } from "@/features/auth/not-registered-sign-in-alert";
 import { PrivateEntry } from "@/features/auth/private-entry";
 
 type SignInPageProps = Readonly<{
-  searchParams: Promise<{ cleanup?: string; link?: string; oauth?: string }>;
+  searchParams: Promise<{
+    cleanup?: string;
+    error?: string;
+    link?: string;
+    oauth?: string;
+  }>;
 }>;
 
 const oauthIssues = [
@@ -13,11 +19,14 @@ const oauthIssues = [
 ] as const;
 
 export default async function SignInPage({ searchParams }: SignInPageProps) {
-  const { cleanup, link, oauth } = await searchParams;
+  const { cleanup, error, link, oauth } = await searchParams;
   return (
     <PrivateEntry
       connected={journalPersistenceIsConnected()}
       cleanupIncomplete={cleanup === "incomplete"}
+      notRegisteredAlert={
+        error === "not_registered" ? <NotRegisteredSignInAlert /> : undefined
+      }
       linkIssue={
         link === "invalid" || link === "unavailable" ? link : undefined
       }
