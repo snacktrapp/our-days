@@ -41,7 +41,13 @@ export function useScrollAwayHeader() {
         "--journal-nav-scroll-offset",
         `${journal ? offset : 0}px`,
       );
-      header.dataset.scrollHidden = String(hidden && distance > 0);
+      const scrollHidden = String(hidden && distance > 0);
+      header.dataset.scrollHidden = scrollHidden;
+      if (journal && nav) {
+        nav.dataset.scrollHidden = scrollHidden;
+      } else if (nav) {
+        delete nav.dataset.scrollHidden;
+      }
     };
     const measure = () => {
       distance =
@@ -153,6 +159,7 @@ export function useScrollAwayHeader() {
       nav?.removeEventListener("focusin", show);
       root.style.removeProperty("--journal-nav-scroll-offset");
       delete header.dataset.scrollHidden;
+      delete nav?.dataset.scrollHidden;
       header.style.removeProperty("--header-scroll-offset");
     };
   }, [pathname]);

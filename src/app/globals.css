@@ -9801,6 +9801,20 @@ iframe.composer-location-map {
       translate 250ms ease;
   }
 
+  .topbar-host[data-scroll-hidden="true"] {
+    transition:
+      transform 180ms ease,
+      translate 250ms ease-in,
+      height 180ms ease,
+      padding 180ms ease;
+  }
+
+  .bottom-nav[data-scroll-hidden="true"] {
+    transition:
+      transform 180ms ease,
+      translate 250ms ease-in;
+  }
+
   /* Scale the pill, not each tab, so a child tap still presses on iOS. */
   .topbar-host:active,
   .topbar-host:has(:active),
