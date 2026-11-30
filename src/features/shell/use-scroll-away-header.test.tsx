@@ -78,6 +78,12 @@ it("stays visible until the hide threshold, then hides fully", () => {
   expect(headerOffset()).toBe("-80px");
   expect(navOffset()).toBe("80px");
   expect(screen.getByTestId("header").dataset.scrollHidden).toBe("true");
+  const bottomNav = document.querySelector(".bottom-nav");
+  expect(
+    bottomNav instanceof HTMLElement
+      ? bottomNav.dataset.scrollHidden
+      : undefined,
+  ).toBe("true");
   unmount();
   expect(navOffset()).toBe("");
 });

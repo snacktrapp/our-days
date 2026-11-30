@@ -52,9 +52,26 @@ describe("bottom-nav compact CSS contract", () => {
     expect(css).toMatch(/html\.overlay-open \.bottom-nav/);
   });
 
-  it("animates scale in 180ms, scroll translate in 250ms, and snaps when motion is reduced", () => {
-    expect(css).toMatch(
-      /\.bottom-nav\s*\{[\s\S]*?transition:\s*transform 180ms ease,\s*translate 250ms ease;/,
+  it("eases scroll translate in at 250ms ease and out at 250ms ease-in", () => {
+    const motionStart = css.lastIndexOf(
+      "@media (prefers-reduced-motion: no-preference)",
+    );
+    const motionEnd = css.indexOf(
+      "@media (prefers-reduced-motion: reduce)",
+      motionStart,
+    );
+    const motionBlock = css.slice(motionStart, motionEnd);
+    expect(motionBlock).toMatch(
+      /\.topbar-host\s*\{[\s\S]*?translate 250ms ease,/,
+    );
+    expect(motionBlock).toMatch(
+      /\.bottom-nav\s*\{[\s\S]*?translate 250ms ease;/,
+    );
+    expect(motionBlock).toMatch(
+      /\.topbar-host\[data-scroll-hidden="true"\]\s*\{[\s\S]*?translate 250ms ease-in,/,
+    );
+    expect(motionBlock).toMatch(
+      /\.bottom-nav\[data-scroll-hidden="true"\]\s*\{[\s\S]*?translate 250ms ease-in;/,
     );
     expect(css).toMatch(
       /\.bottom-nav\.is-compact:active[\s\S]*?transform:\s*scale\(calc\(0\.9 \* 0\.985\)\);/,
