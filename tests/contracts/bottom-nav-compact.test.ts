@@ -52,9 +52,9 @@ describe("bottom-nav compact CSS contract", () => {
     expect(css).toMatch(/html\.overlay-open \.bottom-nav/);
   });
 
-  it("animates only the pill scale in 180ms and snaps when motion is reduced", () => {
+  it("animates scale in 180ms, scroll translate in 250ms, and snaps when motion is reduced", () => {
     expect(css).toMatch(
-      /\.bottom-nav\s*\{\s*transition:\s*transform 180ms ease;\s*\}/,
+      /\.bottom-nav\s*\{[\s\S]*?transition:\s*transform 180ms ease,\s*translate 250ms ease;/,
     );
     expect(css).toMatch(
       /\.bottom-nav\.is-compact:active[\s\S]*?transform:\s*scale\(calc\(0\.9 \* 0\.985\)\);/,

@@ -9790,13 +9790,15 @@ iframe.composer-location-map {
   .topbar-host {
     transition:
       transform 180ms ease,
-      translate 180ms ease,
+      translate 250ms ease,
       height 180ms ease,
       padding 180ms ease;
   }
 
   .bottom-nav {
-    transition: transform 180ms ease;
+    transition:
+      transform 180ms ease,
+      translate 250ms ease;
   }
 
   /* Scale the pill, not each tab, so a child tap still presses on iOS. */

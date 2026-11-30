@@ -4,7 +4,11 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { skeletonKindFromPathname } from "./journal-routes";
 
-/** Move both journal bars pixel-for-pixel without changing document geometry. */
+/** Slide journal chrome away after a short scroll threshold; animate in CSS. */
+const HIDE_THRESHOLD_PX = 40;
+const SHOW_THRESHOLD_PX = 24;
+const JOURNAL_CHROME_SCROLL_MS = 250;
+
 export function useScrollAwayHeader() {
   const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
@@ -26,15 +30,18 @@ export function useScrollAwayHeader() {
         ),
       );
     let previous = position();
-    let offset = 0;
     let distance = 0;
+    let hidden = false;
+    let downTravel = 0;
+    let upTravel = 0;
     const paint = () => {
+      const offset = hidden ? distance : 0;
       header.style.setProperty("--header-scroll-offset", `${-offset}px`);
       root.style.setProperty(
         "--journal-nav-scroll-offset",
         `${journal ? offset : 0}px`,
       );
-      header.dataset.scrollHidden = String(offset >= distance && distance > 0);
+      header.dataset.scrollHidden = String(hidden && distance > 0);
     };
     const measure = () => {
       distance =
@@ -49,18 +56,25 @@ export function useScrollAwayHeader() {
             24,
         );
       }
-      offset = Math.min(offset, distance);
       paint();
       previous = position();
     };
     let revealUntil = 0;
     const show = () => {
-      offset = 0;
+      hidden = false;
+      downTravel = 0;
+      upTravel = 0;
       paint();
       previous = position();
     };
+    const hide = () => {
+      hidden = true;
+      downTravel = 0;
+      upTravel = 0;
+      paint();
+    };
     const reveal = () => {
-      revealUntil = performance.now() + 160;
+      revealUntil = performance.now() + JOURNAL_CHROME_SCROLL_MS;
       show();
     };
     const heldOpen = () =>
@@ -91,9 +105,19 @@ export function useScrollAwayHeader() {
         return;
       }
       if (!delta) return;
-      // No threshold or timed animation: reverse immediately, pixel for pixel.
-      offset = Math.max(0, Math.min(distance, y, offset + delta));
-      paint();
+      if (delta > 0) {
+        upTravel = 0;
+        if (!hidden) {
+          downTravel += delta;
+          if (downTravel >= HIDE_THRESHOLD_PX) hide();
+        }
+      } else {
+        downTravel = 0;
+        if (hidden) {
+          upTravel += -delta;
+          if (upTravel >= SHOW_THRESHOLD_PX) show();
+        }
+      }
     };
     measure();
     show();
